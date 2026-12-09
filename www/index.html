@@ -311,8 +311,8 @@
       </div>
       <div id="suddenText" style="font-size:13px; margin:6px 0; font-weight:700;"></div>
       <div style="display:flex; gap:8px;">
-        <button class="gold" onclick="completeSuddenQuest()">Complete (+150 XP)</button>
-        <button class="danger" onclick="dismissSuddenQuest()">Decline</button>
+        <button class="gold" data-action="completeSudden">Complete (+150 XP)</button>
+        <button class="danger" data-action="dismissSudden">Decline</button>
       </div>
     </div>
 
@@ -356,9 +356,9 @@
         <span>QUEST ALERT NOTIFICATIONS</span>
       </div>
       <div class="row">
-        <button onclick="enableNotifications()">Enable Alerts</button>
-        <button class="gold" onclick="triggerSuddenQuest()">Spawn Sudden Quest</button>
-        <button onclick="scheduleTestNotification()">Test Alert (+5s)</button>
+        <button data-action="enableNotif">Enable Alerts</button>
+        <button class="gold" data-action="spawnSudden">Spawn Sudden Quest</button>
+        <button data-action="testNotif">Test Alert (+5s)</button>
       </div>
       <div class="note" id="notifStatus">Tap "Enable Alerts" to allow Android quest notifications.</div>
     </div>
@@ -367,12 +367,12 @@
     <div class="window penalty-window" id="penaltyWindow">
       <div class="window-title" style="color:#ff5c7c;">
         <span id="penaltyHeader">PENALTY PROTOCOL</span>
-        <button class="danger" id="penaltyActionBtn" onclick="togglePenaltyState()">Trigger Penalty</button>
+        <button class="danger" id="penaltyActionBtn" data-action="togglePenalty">Trigger Penalty</button>
       </div>
       <div class="row">
         <input id="penaltyTaskInput" type="text" placeholder="Custom penalty (e.g., 50 Pushups / 1hr No Phone)" />
         <input id="penaltyXpInput" type="number" min="0" max="1000" value="50" style="max-width:85px;" title="XP Lost" />
-        <button onclick="savePenaltySettings()">Save</button>
+        <button data-action="savePenalty">Save</button>
       </div>
       <div class="note" id="penaltySummary"></div>
     </div>
@@ -395,8 +395,8 @@
         <input id="questXpInput" type="number" min="10" max="2000" value="50" style="max-width:95px;" />
       </div>
       <div class="row">
-        <button onclick="addCustomQuest(false)">+ Daily Quest</button>
-        <button class="gold" onclick="addCustomQuest(true)">+ Bonus Mission</button>
+        <button data-action="addDaily">+ Daily Quest</button>
+        <button class="gold" data-action="addBonus">+ Bonus Mission</button>
       </div>
     </div>
 
@@ -404,7 +404,7 @@
     <div class="window">
       <div class="window-title">
         <span>DAILY & BONUS QUESTS</span>
-        <button onclick="simulateNewDayReset()">New Day Reset</button>
+        <button data-action="newDay">New Day Reset</button>
       </div>
       <div id="questsContainer"></div>
     </div>
@@ -442,7 +442,9 @@
 
     function loadData() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        let raw = null;
+        try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        const saved = JSON.parse(raw || "null");
         if (!saved) return JSON.parse(JSON.stringify(defaultData));
         return {
           ...defaultData,
@@ -455,8 +457,8 @@
     }
 
     function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
+      try { render(); } catch (e) { console.error(e); }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function getLocalNotifPlugin() {
@@ -470,20 +472,25 @@
       const plugin = getLocalNotifPlugin();
       const status = document.getElementById("notifStatus");
       if (plugin) {
-        const res = await plugin.requestPermissions();
-        status.textContent = `Android Quest Alerts: ${res.display.toUpperCase()}`;
-        await scheduleDailyReminder();
+        try {
+          const res = await plugin.requestPermissions();
+          status.textContent = `Android Quest Alerts: ${res.display.toUpperCase()}`;
+          await scheduleDailyReminder();
+        } catch (e) { status.textContent = "Could not enable alerts."; }
         return;
       }
       if ("Notification" in window) {
-        const res = await Notification.requestPermission();
-        status.textContent = `Browser Alerts: ${res.toUpperCase()}`;
+        try {
+          const res = await Notification.requestPermission();
+          status.textContent = `Browser Alerts: ${res.toUpperCase()}`;
+        } catch (e) { status.textContent = "Notifications blocked on this view."; }
       } else {
         status.textContent = "Notifications not supported on this view.";
       }
     }
 
     async function sendSystemNotification(title, body, delaySec = 0) {
+     try {
       const plugin = getLocalNotifPlugin();
       const id = Math.floor(Math.random() * 800000) + 100000;
 
@@ -509,6 +516,7 @@
           new Notification(title, { body });
         }
       }
+     } catch (e) { console.warn("Notification failed", e); }
     }
 
     async function scheduleDailyReminder() {
@@ -690,10 +698,4 @@
     function updateTimers() {
       const now = new Date();
       const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      const diff = Math.max(0, midnight - now);
-
-      const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
-      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-      document.getElementById("
+      midnight.setHours(2
