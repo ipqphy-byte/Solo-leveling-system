@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYSTEM // PLAYER STATUS</title>
+  <style>
+    :root {
+      --bg: #04070f;
+      --panel: rgba(10, 20, 40, 0.92);
+      --panel-alt: #081124;
+      --cyan: #00e5ff;
+      --cyan-glow: rgba(0, 229, 255, 0.35);
+      --cyan-dim: rgba(0, 229, 255, 0.12);
+      --red: #ff1744;
+      --red-dim: rgba(255, 23, 68, 0.16);
+      --gold: #ffd700;
+      --gold-dim: rgba(255, 215, 0, 0.14);
+      --text: #eaf6ff;
+      --muted: #7f95b5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, monospace, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 50% 0%, #0d2144 0%, var(--bg) 60%),
+        repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.02) 0px, rgba(0, 229, 255, 0.02) 1px, transparent 1px, transparent 28px);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .system-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding-bottom: 32px;
+    }
+
+    .system-banner {
+      border: 1px solid var(--cyan);
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.18), rgba(0, 110, 255, 0.08));
+      box-shadow: 0 0 18px var(--cyan-glow), inset 0 0 12px rgba(0, 229, 255, 0.15);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .banner-title {
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      font-size: 14px;
+    }
+
+    .rank-badge {
+      border: 1px solid var(--cyan);
+      background: rgba(0, 229, 255, 0.16);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+    }
+
+    .window {
+      background: var(--panel);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.1);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .window-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .level-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .level-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+
+    .xp-numbers {
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 14px;
+      background: #060d1c;
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: 4px;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0077ff, var(--cyan));
+      box-shadow: 0 0 10px var(--cyan);
+      border-radius: 2px;
+      transition: width 0.35s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--panel-alt);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      flex: 1;
+      min-width: 110px;
+      background: #050a16;
+      border: 1px solid #233858;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+    }
+
+    button {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 8px 11px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.danger {
+      background: var(--red-dim);
+      color: #ff6b86;
+      border-color: var(--red);
+    }
+
+    button.gold {
+      background: var(--gold-dim);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .penalty-window {
+      border-color: rgba(255, 23, 68, 0.5);
+      background: rgba(24, 8, 16, 0.9);
+    }
+
+    .penalty-locked {
+      border-color: var(--red);
+      background: rgba(55, 10, 22, 0.95);
+      box-shadow: 0 0 22px rgba(255, 23, 68, 0.35);
+    }
+
+    .quest-item {
+      background: var(--panel-alt);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 6px;
+      padding: 11px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quest-item.bonus {
+      border-color: var(--gold);
+      background: rgba(34, 28, 8, 0.65);
+    }
+
+    .quest-item.done {
+      opacity: 0.5;
+      border-color: #223046;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .q-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .q-xp {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .quest-item.bonus .q-xp {
+      color: var(--gold);
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .sudden-banner {
+      border: 1px solid var(--gold);
+      background: rgba(45, 36, 6, 0.92);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .sudden-banner.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="system-shell">
+    <div class="system-banner">
+      <span class="banner-title">[SYSTEM // PLAYER]</span>
+      <span class="rank-badge" id="rankBadge">E-RANK</span>
+    </div>
+
+    <!-- SUDDEN MISSION ALERT -->
+    <div class="sudden-banner" id="suddenBanner">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--gold); font-size:12px; letter-spacing:1px;">[URGENT QUEST ARRIVED]</strong>
+        <span id="suddenTimer" style="font-family:monospace; color:var(--gold); font-weight:800;">15:00</span>
+      </div>
+      <div id="suddenText" style="font-size:13px; margin:6px 0; font-weight:700;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="gold" data-action="completeSudden">Complete (+150 XP)</button>
+        <button class="danger" data-action="dismissSudden">Decline</button>
+      </div>
+    </div>
+
+    <!-- STATUS & XP BAR -->
+    <div class="window">
+      <div class="window-title">
+        <span>STATUS WINDOW</span>
+        <span id="resetCountdown" style="font-family:monospace; font-size:11px;">RESET IN 00:00:00</span>
+      </div>
+      <div class="level-row">
+        <span class="level-num" id="levelDisplay">LEVEL 1</span>
+        <span class="xp-numbers" id="xpDisplay">0 / 100 XP</span>
+      </div>
+      <div class="xp-track">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">STR</div>
+          <div class="stat-val" id="statStr">10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">INT</div>
+          <div class="stat-val" id="statInt">10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">AGI</div>
+          <div class="stat-val" id="statAgi">10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">DIS</div>
+          <div class="stat-val" id="statDis">10</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUEST ALERT NOTIFICATIONS -->
+    <div class="window">
+      <div class="window-title">
+        <span>QUEST ALERT NOTIFICATIONS</span>
+      </div>
+      <div class="row">
+        <button data-action="enableNotif">Enable Alerts</button>
+        <button class="gold" data-action="spawnSudden">Spawn Sudden Quest</button>
+        <button data-action="testNotif">Test Alert (+5s)</button>
+      </div>
+      <div class="note" id="notifStatus">Tap "Enable Alerts" to allow Android quest notifications.</div>
+    </div>
+
+    <!-- CUSTOMIZABLE PENALTY ZONE -->
+    <div class="window penalty-window" id="penaltyWindow">
+      <div class="window-title" style="color:#ff5c7c;">
+        <span id="penaltyHeader">PENALTY PROTOCOL</span>
+        <button class="danger" id="penaltyActionBtn" data-action="togglePenalty">Trigger Penalty</button>
+      </div>
+      <div class="row">
+        <input id="penaltyTaskInput" type="text" placeholder="Custom penalty (e.g., 50 Pushups / 1hr No Phone)" />
+        <input id="penaltyXpInput" type="number" min="0" max="1000" value="50" style="max-width:85px;" title="XP Lost" />
+        <button data-action="savePenalty">Save</button>
+      </div>
+      <div class="note" id="penaltySummary"></div>
+    </div>
+
+    <!-- ADD CUSTOM QUEST -->
+    <div class="window">
+      <div class="window-title">
+        <span>ASSIGN CUSTOM QUEST</span>
+      </div>
+      <div class="row">
+        <input id="questNameInput" type="text" placeholder="Any task (e.g., Study 2 hrs, Workout, Read 20p)" />
+      </div>
+      <div class="row">
+        <select id="questStatInput">
+          <option value="INT">INT (Study / Work / Skill)</option>
+          <option value="STR">STR (Workout / Physical)</option>
+          <option value="AGI">AGI (Speed / Errands / Focus)</option>
+          <option value="DIS">DIS (Habit / Routine / Detox)</option>
+        </select>
+        <input id="questXpInput" type="number" min="10" max="2000" value="50" style="max-width:95px;" />
+      </div>
+      <div class="row">
+        <button data-action="addDaily">+ Daily Quest</button>
+        <button class="gold" data-action="addBonus">+ Bonus Mission</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE QUEST LIST -->
+    <div class="window">
+      <div class="window-title">
+        <span>DAILY & BONUS QUESTS</span>
+        <button data-action="newDay">New Day Reset</button>
+      </div>
+      <div id="questsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "solo_leveling_system_v3";
+
+    const suddenPool = [
+      "Complete 25 minutes of uninterrupted deep focus right now.",
+      "Do 30 squats or pushups immediately to sharpen your body.",
+      "Clear your workspace and write down your top 3 priorities.",
+      "Zero phone distraction for the next 30 minutes.",
+      "Review key notes or solve 5 practice questions immediately."
+    ];
+
+    const defaultData = {
+      level: 1,
+      xp: 0,
+      stats: { STR: 10, INT: 10, AGI: 10, DIS: 10 },
+      penaltyTask: "50 Pushups + Zero Social Media for 2 Hours",
+      penaltyXpLoss: 50,
+      penaltyLocked: false,
+      lastResetDate: new Date().toDateString(),
+      suddenQuest: null,
+      quests: [
+        { id: 1, title: "Deep Work / Study Session (2 Hours)", stat: "INT", xp: 80, bonus: false, done: false },
+        { id: 2, title: "Physical Training (45 Mins)", stat: "STR", xp: 60, bonus: false, done: false },
+        { id: 3, title: "Follow Morning Routine Without Delay", stat: "DIS", xp: 40, bonus: false, done: false },
+        { id: 4, title: "[BONUS] Complete Extra Practice Set", stat: "INT", xp: 120, bonus: true, done: false }
+      ]
+    };
+
+    let state = loadData();
+
+    function loadData() {
+      try {
+        let raw = null;
+        try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        const saved = JSON.parse(raw || "null");
+        if (!saved) return JSON.parse(JSON.stringify(defaultData));
+        return {
+          ...defaultData,
+          ...saved,
+          stats: { ...defaultData.stats, ...(saved.stats || {}) }
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+    }
+
+    function saveData() {
+      try { render(); } catch (e) { console.error(e); }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getLocalNotifPlugin() {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+        return window.Capacitor.Plugins.LocalNotifications;
+      }
+      return null;
+    }
+
+    async function enableNotifications() {
+      const plugin = getLocalNotifPlugin();
+      const status = document.getElementById("notifStatus");
+      if (plugin) {
+        try {
+          const res = await plugin.requestPermissions();
+          status.textContent = `Android Quest Alerts: ${res.display.toUpperCase()}`;
+          await scheduleDailyReminder();
+        } catch (e) { status.textContent = "Could not enable alerts."; }
+        return;
+      }
+      if ("Notification" in window) {
+        try {
+          const res = await Notification.requestPermission();
+          status.textContent = `Browser Alerts: ${res.toUpperCase()}`;
+        } catch (e) { status.textContent = "Notifications blocked on this view."; }
+      } else {
+        status.textContent = "Notifications not supported on this view.";
+      }
+    }
+
+    async function sendSystemNotification(title, body, delaySec = 0) {
+     try {
+      const plugin = getLocalNotifPlugin();
+      const id = Math.floor(Math.random() * 800000) + 100000;
+
+      if (plugin) {
+        const payload = {
+          notifications: [
+            {
+              id,
+              title,
+              body,
+              ...(delaySec > 0 ? { schedule: { at: new Date(Date.now() + delaySec * 1000) } } : {})
+            }
+          ]
+        };
+        await plugin.schedule(payload);
+        return;
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        if (delaySec > 0) {
+          setTimeout(() => new Notification(title, { body }), delaySec * 1000);
+        } else {
+          new Notification(title, { body });
+        }
+      }
+     } catch (e) { console.warn("Notification failed", e); }
+    }
+
+    async function scheduleDailyReminder() {
+      const plugin = getLocalNotifPlugin();
+      if (!plugin) return;
+      try {
+        await plugin.schedule({
+          notifications: [
+            {
+              id: 777001,
+              title: "[DAILY QUESTS AVAILABLE]",
+              body: "Complete your daily quests before midnight to avoid the Penalty Zone.",
+              schedule: { on: { hour: 20, minute: 0 }, repeats: true }
+            }
+          ]
+        });
+      } catch (e) {}
+    }
+
+    function scheduleTestNotification() {
+      document.getElementById("notifStatus").textContent = "Quest alert scheduled in 5 seconds...";
+      sendSystemNotification(
+        "[QUEST ALERT]",
+        "You have active quests waiting in the System.",
+        5
+      );
+    }
+
+    function xpRequired(level) {
+      return Math.round(100 * Math.pow(level, 1.35));
+    }
+
+    function computeRank(level) {
+      if (level >= 30) return "S-RANK";
+      if (level >= 20) return "A-RANK";
+      if (level >= 14) return "B-RANK";
+      if (level >= 9) return "C-RANK";
+      if (level >= 4) return "D-RANK";
+      return "E-RANK";
+    }
+
+    function applyXpChange(delta) {
+      state.xp += delta;
+      let req = xpRequired(state.level);
+      while (state.xp >= req) {
+        state.xp -= req;
+        state.level += 1;
+        state.stats.STR += 1;
+        state.stats.INT += 1;
+        state.stats.AGI += 1;
+        state.stats.DIS += 1;
+        req = xpRequired(state.level);
+        sendSystemNotification("[LEVEL UP!]", `You reached Level ${state.level} (${computeRank(state.level)}).`);
+      }
+      if (state.xp < 0) state.xp = 0;
+    }
+
+    function addCustomQuest(isBonus) {
+      const nameEl = document.getElementById("questNameInput");
+      const statEl = document.getElementById("questStatInput");
+      const xpEl = document.getElementById("questXpInput");
+
+      const rawTitle = nameEl.value.trim();
+      if (!rawTitle) return;
+
+      const xpVal = Math.max(10, parseInt(xpEl.value, 10) || 50);
+      const statVal = statEl.value || "DIS";
+      const title = isBonus ? `[BONUS] ${rawTitle}` : rawTitle;
+
+      state.quests.unshift({
+        id: Date.now(),
+        title,
+        stat: statVal,
+        xp: xpVal,
+        bonus: isBonus,
+        done: false
+      });
+
+      nameEl.value = "";
+      saveData();
+
+      if (isBonus) {
+        sendSystemNotification("[BONUS MISSION ASSIGNED]", `${title} (+${xpVal} XP)`);
+      }
+    }
+
+    function completeQuest(id) {
+      if (state.penaltyLocked) return;
+      const quest = state.quests.find(q => q.id === id);
+      if (!quest || quest.done) return;
+
+      quest.done = true;
+      state.stats[quest.stat] = (state.stats[quest.stat] || 10) + 1;
+      applyXpChange(quest.xp);
+
+      if (!quest.bonus && !state.suddenQuest && Math.random() < 0.25) {
+        triggerSuddenQuest();
+      } else {
+        saveData();
+      }
+    }
+
+    function deleteQuest(id) {
+      state.quests = state.quests.filter(q => q.id !== id);
+      saveData();
+    }
+
+    function savePenaltySettings() {
+      const text = document.getElementById("penaltyTaskInput").value.trim();
+      const xpLoss = Math.max(0, parseInt(document.getElementById("penaltyXpInput").value, 10) || 0);
+      if (text) state.penaltyTask = text;
+      state.penaltyXpLoss = xpLoss;
+      saveData();
+    }
+
+    function togglePenaltyState() {
+      if (!state.penaltyLocked) {
+        state.penaltyLocked = true;
+        applyXpChange(-state.penaltyXpLoss);
+        sendSystemNotification(
+          "[PENALTY ZONE ACTIVE]",
+          `Quest failed! Complete penalty: ${state.penaltyTask}`
+        );
+      } else {
+        state.penaltyLocked = false;
+      }
+      saveData();
+    }
+
+    function triggerSuddenQuest() {
+      const task = suddenPool[Math.floor(Math.random() * suddenPool.length)];
+      state.suddenQuest = {
+        text: task,
+        expiresAt: Date.now() + 15 * 60 * 1000
+      };
+      sendSystemNotification("[URGENT SUDDEN QUEST]", `${task} (15 min limit, +150 XP)`);
+      saveData();
+    }
+
+    function completeSuddenQuest() {
+      if (!state.suddenQuest) return;
+      state.suddenQuest = null;
+      state.stats.DIS += 2;
+      applyXpChange(150);
+      saveData();
+    }
+
+    function dismissSuddenQuest() {
+      state.suddenQuest = null;
+      saveData();
+    }
+
+    function checkDailyRollover(forceReset = false) {
+      const today = new Date().toDateString();
+      if (!forceReset && state.lastResetDate === today) return;
+
+      const missedDaily = state.quests.some(q => !q.bonus && !q.done);
+      if (missedDaily) {
+        state.penaltyLocked = true;
+        applyXpChange(-state.penaltyXpLoss);
+        sendSystemNotification(
+          "[DAILY QUEST INCOMPLETE]",
+          `Penalty Zone triggered: ${state.penaltyTask}`
+        );
+      }
+
+      state.quests = state.quests
+        .filter(q => !q.bonus)
+        .map(q => ({ ...q, done: false }));
+
+      state.lastResetDate = today;
+      saveData();
+    }
+
+    function simulateNewDayReset() {
+      checkDailyRollover(true);
+    }
+
+    function updateTimers() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, midnight - now);
+
+      const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      document.getElementById("resetCountdown").textContent = `RESET IN ${hrs}:${mins}:${secs}`;
+
+      if (state.suddenQuest) {
+        const rem = state.suddenQuest.expiresAt - Date.now();
+        if (rem <= 0) {
+          state.suddenQuest = null;
+          saveData();
+        } else {
+          const sm = String(Math.floor(rem / 60000)).padStart(2, "0");
+          const ss = String(Math.floor((rem % 60000) / 1000)).padStart(2, "0");
+          document.getElementById("suddenTimer").textContent = `${sm}:${ss}`;
+        }
+      }
+    }
+
+    function esc(t) {
+      return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function render() {
+      const req = xpRequired(state.level);
+      const pct = Math.min(100, Math.max(0, (state.xp / req) * 100));
+
+      document.getElementById("rankBadge").textContent = computeRank(state.level);
+      document.getElementById("levelDisplay").textContent = `LEVEL ${state.level}`;
+      document.getElementById("xpDisplay").textContent = `${state.xp} / ${req} XP`;
+      document.getElementById("xpFill").style.width = `${pct}%`;
+
+      document.getElementById("statStr").textContent = state.stats.STR;
+      document.getElementById("statInt").textContent = state.stats.INT;
+      document.getElementById("statAgi").textContent = state.stats.AGI;
+      document.getElementById("statDis").textContent = state.stats.DIS;
+
+      const suddenEl = document.getElementById("suddenBanner");
+      if (state.suddenQuest) {
+        suddenEl.classList.add("active");
+        document.getElementById("suddenText").textContent = state.suddenQuest.text;
+      } else {
+        suddenEl.classList.remove("active");
+      }
+
+      const penWin = document.getElementById("penaltyWindow");
+      const penHeader = document.getElementById("penaltyHeader");
+      const penBtn = document.getElementById("penaltyActionBtn");
+      penWin.classList.toggle("penalty-locked", state.penaltyLocked);
+      penHeader.textContent = state.penaltyLocked
+        ? "WARNING: PENALTY ZONE ACTIVE"
+        : "PENALTY PROTOCOL";
+      penBtn.textContent = state.penaltyLocked ? "Penalty Cleared" : "Trigger Penalty";
+
+      const pInput = document.getElementById("penaltyTaskInput");
+      const pXp = document.getElementById("penaltyXpInput");
+      if (document.activeElement !== pInput) pInput.value = state.penaltyTask;
+      if (document.activeElement !== pXp) pXp.value = state.penaltyXpLoss;
+
+      document.getElementById("penaltySummary").textContent = state.penaltyLocked
+        ? `Quests locked! Finish "${state.penaltyTask}" then tap "Penalty Cleared".`
+        : `Failure punishment: ${state.penaltyTask} (-${state.penaltyXpLoss} XP)`;
+
+      const listEl = document.getElementById("questsContainer");
+      listEl.innerHTML = "";
+
+      if (!state.quests.length) {
+        listEl.innerHTML = `<div class="note">No quests assigned. Add a custom quest above.</div>`;
+        return;
+      }
+
+      state.quests.forEach(q => {
+        const card = document.createElement("div");
+        card.className = `quest-item ${q.bonus ? "bonus" : ""} ${q.done ? "done" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="q-title">${esc(q.title)}</div>
+            <div class="q-meta">+1 ${q.stat} • ${q.done ? "COMPLETED" : state.penaltyLocked ? "LOCKED BY PENALTY" : "INCOMPLETE"}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="q-xp">+${q.xp} XP</span>
+            <button ${q.done || state.penaltyLocked ? "disabled" : ""} data-quest-action="complete" data-id="${q.id}">
+              ${q.done ? "Done" : "Clear"}
+            </button>
+            <button class="danger" data-quest-action="delete" data-id="${q.id}">✕</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    const actions = {
+      completeSudden: completeSuddenQuest, dismissSudden: dismissSuddenQuest,
+      enableNotif: enableNotifications, spawnSudden: triggerSuddenQuest,
+      testNotif: scheduleTestNotification, togglePenalty: togglePenaltyState,
+      savePenalty: savePenaltySettings, addDaily: () => addCustomQuest(false),
+      addBonus: () => addCustomQuest(true), newDay: simulateNewDayReset
+    };
+
+    document.addEventListener("click", e => {
+      const qb = e.target.closest("[data-quest-action]");
+      if (qb) {
+        const id = Number(qb.dataset.id);
+        if (qb.dataset.questAction === "complete") completeQuest(id);
+        else deleteQuest(id);
+        return;
+      }
+      const b = e.target.closest("[data-action]");
+      if (b && actions[b.dataset.action]) actions[b.dataset.action]();
+    });
+
+    (async () => {
+      try { checkDailyRollover(false); } catch (e) { console.error(e); }
+      const plugin = getLocalNotifPlugin();
+      const status = document.getElementById("notifStatus");
+      if (plugin) {
+        try {
+          const perm = await plugin.checkPermissions();
+          status.textContent = `Android Quest Alerts: ${perm.display.toUpperCase()}`;
+        } catch (e) {}
+      }
+      render();
+      updateTimers();
+      setInterval(updateTimers, 1000);
+    })();
+  </script>
+</body>
+</html>
